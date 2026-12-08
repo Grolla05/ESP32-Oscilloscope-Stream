@@ -1,0 +1,22 @@
+Meu osciloscópio de Arduino ganhou uma versão com ESP32, e agora a forma de onda aparece no navegador. 📟
+
+Há um tempo fiz um mini osciloscópio com Arduino Uno e uma OLED. A versão nova usa os dois núcleos do ESP32: um só amostra o sinal, o outro só cuida da rede.
+
+O que tem no projeto:
+• ADC em modo contínuo por DMA (adc_continuous do ESP-IDF 5) a 100 mil amostras por segundo, numa task fixa no Core 1
+• Trigger por borda feito em software, com nível, histerese e modos Auto, Normal e Único
+• Double buffer entre os núcleos, para nunca enviar um quadro pela metade
+• WebSocket mandando quadros binários de uint16_t (nada de JSON no caminho rápido) para uma página com canvas servida pelo próprio ESP32
+• Medição de frequência com interpolação entre amostras, Vpp, Vrms e mais
+• Potenciômetro no time/div, botão de RUN/STOP, traço reduzido na OLED e um sinal de teste PWM gerado pelo próprio ESP32
+• Front-end analógico (acoplamento AC, offset de 1,65 V e clamp com diodos) simulado no LTspice: aguenta ±24 V na entrada sem passar de 3,4 V no pino
+• Lógica separada do hardware, com 72 testes automatizados (Unity) e CI no GitHub Actions compilando o firmware a cada push
+
+O que mais me ensinou: a ideia original protegia a entrada com um transistor, e isso não funciona. Quem protege o pino do ADC é resistor em série + diodos de clamp, e a simulação mostrou isso na hora. Também deixei documentados os limites reais: ~9–10 bits efetivos e banda de algumas dezenas de kHz. É um instrumento de estudo, não de medida.
+
+Código, esquemático e simulação no GitHub: https://github.com/Grolla05/ESP32-Oscilloscope-Stream
+Versão antiga (Arduino): https://github.com/Grolla05/Mini-Oscilloscope
+
+[adicionar foto/vídeo da montagem e print da página]
+
+#ESP32 #Arduino #IoT #Embedded #FreeRTOS #Eletrônica #LTspice #EngenhariaDeControleEAutomação #Maker #Portfólio
